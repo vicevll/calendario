@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="auth-screen">
+    <div class="auth-bg">
+      <div class="auth-glow auth-glow-1"></div>
+      <div class="auth-glow auth-glow-2"></div>
+    </div>
+    <div class="auth-container">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Iniciar sesión</button>
+        <button class="auth-tab" data-tab="register">Crear cuenta</button>
+      </div>
+      <form id="login-form" class="auth-form active">
+        <div class="auth-icon">~</div>
+        <h2>Bienvenido</h2>
+        <p class="auth-sub">Inicia sesión para continuar</p>
+        <div class="form-group">
+          <input type="email" id="login-email" placeholder="Email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <input type="password" id="login-password" placeholder="Contraseña" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary">Entrar</button>
+        <p id="login-error" class="error-msg"></p>
+      </form>
+      <form id="register-form" class="auth-form">
+        <div class="auth-icon">+</div>
+        <h2>Crear cuenta</h2>
+        <p class="auth-sub">Regístrate para empezar</p>
+        <div class="form-group">
+          <input type="text" id="reg-username" placeholder="Nombre de usuario" required>
+        </div>
+        <div class="form-group">
+          <input type="email" id="reg-email" placeholder="Email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <input type="password" id="reg-password" placeholder="Contraseña" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-primary">Crear cuenta</button>
+        <p id="register-error" class="error-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <aside id="sidebar">
+      <div class="sidebar-top">
+        <div class="user-avatar" id="user-avatar" title="Cambiar foto de perfil"></div>
+        <span id="sidebar-username"></span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-view="month">
+          <span class="nav-icon">&#x1F4C5;</span>
+          <span>Mensual</span>
+        </button>
+        <button class="nav-btn" data-view="week">
+          <span class="nav-icon">&#x1F4C6;</span>
+          <span>Semanal</span>
+        </button>
+      </nav>
+      <div class="sidebar-mini-cal" id="mini-cal"></div>
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="btn-ghost">
+          <span id="theme-icon">&#x2600;</span>
+          <span id="theme-label">Modo claro</span>
+        </button>
+        <button id="logout-btn" class="btn-ghost">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <div id="main-area">
+      <header id="main-header">
+        <div class="header-left">
+          <button id="prev-btn" class="icon-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10.5 3L5.5 8l5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <h1 id="view-title">Julio 2026</h1>
+          <button id="next-btn" class="icon-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M5.5 3L10.5 8l-5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="today-btn" class="btn-today">Hoy</button>
+        </div>
+        <div class="header-right" id="category-filters"></div>
+      </header>
+
+      <main id="calendar-container">
+        <div id="view-month" class="view active">
+          <div id="day-names">
+            <span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span>
+          </div>
+          <div id="calendar-grid"></div>
+        </div>
+        <div id="view-week" class="view">
+          <div id="week-days-header"></div>
+          <div id="week-grid">
+            <div id="week-time-column"></div>
+            <div id="week-events-column"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="event-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-bar" id="modal-color-bar"></div>
+      <div class="modal-header">
+        <h2 id="event-modal-title">Nuevo evento</h2>
+        <button class="icon-btn modal-close-btn">
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="event-form">
+        <input type="hidden" id="event-id">
+        <div class="form-group">
+          <input type="text" id="event-title" placeholder="Añade un título" required>
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" id="event-date" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hora inicio</label>
+            <input type="time" id="event-time">
+          </div>
+          <div class="form-group">
+            <label>Hora fin</label>
+            <input type="time" id="event-end-time">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="event-description" rows="2" placeholder="Añade una descripción..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <div class="category-chips" id="category-chips"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="delete-event-btn" class="btn-danger hidden">Eliminar evento</button>
+          <div class="modal-actions-right">
+            <button type="button" class="btn-ghost modal-close-btn">Cancelar</button>
+            <button type="submit" class="btn-primary" id="save-event-btn">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="profile-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Foto de perfil</h2>
+        <button class="icon-btn modal-close-btn">
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="profile-editor">
+        <div class="profile-preview-large" id="profile-preview">
+          <span id="profile-preview-text"></span>
+        </div>
+        <div class="profile-actions">
+          <label class="btn-secondary profile-upload-label">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 3v8M4 7l4-4 4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Subir imagen
+            <input type="file" id="profile-file-input" accept="image/*" hidden>
+          </label>
+          <button type="button" class="btn-ghost" id="profile-remove-btn">Quitar foto</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost modal-close-btn">Cancelar</button>
+          <button type="button" class="btn-primary" id="profile-save-btn">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dialog-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="dialog-content">
+      <p id="dialog-message"></p>
+      <div class="dialog-actions" id="dialog-confirm-actions">
+        <button class="btn-ghost" id="dialog-cancel">Cancelar</button>
+        <button class="btn-primary" id="dialog-ok">Aceptar</button>
+      </div>
+      <div class="dialog-actions" id="dialog-alert-actions">
+        <button class="btn-primary" id="dialog-close">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
