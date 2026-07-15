@@ -27,6 +27,8 @@ body{font-family:var(--f);background:var(--bg);color:var(--t1);-webkit-font-smoo
 .auth-form{padding:8px 28px 28px;display:none}.auth-form.active{display:block}
 .auth-form h2{text-align:center;font-size:22px;font-weight:600;margin-bottom:4px}
 .auth-sub{text-align:center;font-size:13px;color:var(--t2);margin-bottom:24px}
+.auth-switch{text-align:center;font-size:12px;color:var(--t2);margin-top:16px}
+.auth-link{color:var(--ac);text-decoration:none;font-weight:500;cursor:pointer}.auth-link:hover{text-decoration:underline}
 #app{display:flex;height:100vh;background:var(--bg);transition:background var(--t-s)}
 #sidebar{width:260px;background:var(--bg2);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:16px;gap:8px;flex-shrink:0;transition:background var(--t-s),border var(--t-s)}
 .sidebar-top{display:flex;align-items:center;gap:12px;padding:8px 4px;margin-bottom:4px}
@@ -154,6 +156,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--t1);-webkit-font-smoo
 <div class="form-group"><input type="password" id="login-password" placeholder="Contraseña" required></div>
 <button type="submit" class="btn-primary">Entrar</button>
 <p id="login-error" class="error-msg"></p>
+<p class="auth-switch">¿No tenés cuenta? <a href="#" class="auth-link" data-tab="register">Crear una</a></p>
 </form>
 <form id="register-form" class="auth-form">
 <h2>Crear cuenta</h2><p class="auth-sub">Registrate para empezar</p>
@@ -162,6 +165,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--t1);-webkit-font-smoo
 <div class="form-group"><input type="password" id="reg-password" placeholder="Contraseña" required></div>
 <button type="submit" class="btn-primary">Crear cuenta</button>
 <p id="register-error" class="error-msg"></p>
+<p class="auth-switch">¿Ya tenés cuenta? <a href="#" class="auth-link" data-tab="login">Iniciá sesión</a></p>
 </form>
 </div></div>
 
@@ -271,11 +275,13 @@ document.addEventListener('keydown',function esc(ev){if(ev.key==='Escape'){c(typ
 /* Auth */
 function sa(){$('#auth-screen').classList.remove('hidden');$('#app').classList.add('hidden')}
 function logout(){user=null;localStorage.removeItem(SU);sa()}
-$$('.auth-tab').forEach(function(t){t.addEventListener('click',function(){var f=t.dataset.tab;$$('.auth-tab').forEach(function(x){x.classList.toggle('active',x.dataset.tab===f)});$$('.auth-form').forEach(function(x){x.classList.toggle('active',x.id===f+'-form')});$('#login-error').textContent='';$('#register-error').textContent=''})});
+$$('.auth-tab').forEach(function(t){t.addEventListener('click',function(){switchAuthTab(t.dataset.tab)})});
+$$('.auth-link').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();switchAuthTab(this.dataset.tab)})});
+function switchAuthTab(f){$$('.auth-tab').forEach(function(x){x.classList.toggle('active',x.dataset.tab===f)});$$('.auth-form').forEach(function(x){x.classList.toggle('active',x.id===f+'-form')});$('#login-error').textContent='';$('#register-error').textContent=''}
 
 $('#login-form').addEventListener('submit',function(e){e.preventDefault();$('#login-error').textContent='';var em=$('#login-email').value.trim(),pw=$('#login-password').value;if(!em||!pw){$('#login-error').textContent='Completá todos los campos';return}var d=localStorage.getItem(SU);if(!d){$('#login-error').textContent='Credenciales inválidas';return}var u=JSON.parse(d);if(u.email!==em||u.password!==pw){$('#login-error').textContent='Credenciales inválidas';return}user=u;initApp()});
 
-$('#register-form').addEventListener('submit',function(e){e.preventDefault();$('#register-error').textContent='';var un=$('#reg-username').value.trim(),em=$('#reg-email').value.trim(),pw=$('#reg-password').value;if(!un||!em||!pw){$('#register-error').textContent='Completá todos los campos';return}if(pw.length<3){$('#register-error').textContent='La contraseña debe tener al menos 3 caracteres';return}var ex=localStorage.getItem(SU);if(ex){var u2=JSON.parse(ex);if(u2.email===em){$('#register-error').textContent='El email ya está registrado';return}}user={username:un,email:em,password:pw};localStorage.setItem(SU,JSON.stringify(user));initApp()});
+$('#register-form').addEventListener('submit',function(e){e.preventDefault();$('#register-error').textContent='';var un=$('#reg-username').value.trim(),em=$('#reg-email').value.trim(),pw=$('#reg-password').value;if(!un||!em||!pw){$('#register-error').textContent='Completá todos los campos';return}if(pw.length<3){$('#register-error').textContent='La contraseña debe tener al menos 3 caracteres';return}var ex=localStorage.getItem(SU);if(ex){var u2=JSON.parse(ex);if(u2.email===em){$('#register-error').textContent='Este email ya tiene cuenta. Iniciá sesión en vez de registrarte';return}}user={username:un,email:em,password:pw};localStorage.setItem(SU,JSON.stringify(user));initApp()});
 $('#logout-btn').addEventListener('click',logout);
 
 /* Events render */
@@ -307,8 +313,8 @@ var dd=dur(ev.event_time,ev.end_time),h2=Math.min(Math.max(Math.round(dd/30)*16,
 el.style.height=h2+'px';el.style.lineHeight=(h2-8)+'px';el.style.background=cat.bg;el.style.color=cat.text;el.style.borderLeft='3px solid '+cat.dot;
 el.textContent=ev.event_time?ev.event_time.slice(0,5)+' '+ev.title:ev.title;
 el.addEventListener('click',function(e3){e3.stopPropagation();openEM(ev)});evd.appendChild(el)});
-if(de2.length>ms){var mr=document.createElement('div');mr.className='day-more';mr.textContent='+'+String(de2.length-ms)+' más';mr.addEventListener('click',function(e3){e3.stopPropagation();openEM(null,ds)});evd.appendChild(mr)}
-c2.appendChild(evd);c2.addEventListener('click',function(){openEM(null,ds)});g.appendChild(c2)}}
+c2.dataset.date=ds;if(de2.length>ms){var mr=document.createElement('div');mr.className='day-more';mr.textContent='+'+String(de2.length-ms)+' más';mr.addEventListener('click',function(e3){e3.stopPropagation();openEM(null,this.parentElement.parentElement.dataset.date)});evd.appendChild(mr)}
+c2.appendChild(evd);c2.addEventListener('click',function(){openEM(null,this.dataset.date)});g.appendChild(c2)}}
 
 /* Week */
 function getWS(){var d2=new Date(cy,cm,1);d2.setDate(d2.getDate()-d2.getDay());return d2}
